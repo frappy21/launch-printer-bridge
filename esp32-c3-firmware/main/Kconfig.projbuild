@@ -1,0 +1,83 @@
+menu "Launch Printer Bridge"
+
+    config BRIDGE_AP_PASSWORD
+        string "Wi-Fi AP password"
+        default "12345678"
+        help
+            Password for the access point this firmware exposes.
+            The X-431 app expects exactly "12345678" — change only if you
+            have modified the client side.
+
+    config BRIDGE_AP_CHANNEL
+        int "Wi-Fi AP channel"
+        range 1 13
+        default 6
+
+    config BRIDGE_AP_MAX_CLIENTS
+        int "Max simultaneous clients on the AP"
+        range 1 10
+        default 4
+
+    config BRIDGE_HLK_GROUP
+        string "HLK multicast group"
+        default "224.0.0.1"
+
+    config BRIDGE_HLK_PORT
+        int "HLK multicast port"
+        default 988
+
+    config BRIDGE_HTTP_PORT
+        int "HTTP server port"
+        default 80
+
+    config BRIDGE_PRINT_PORT
+        int "TCP print socket port"
+        default 7001
+
+    config BRIDGE_BLE_TARGET_NAME
+        string "BLE peripheral name to scan for"
+        default "MPT-II"
+        help
+            Substring matched against advertised device names. The default
+            matches HPRT MPT-II and B58G-platform clones.
+
+    config BRIDGE_BLE_CHUNK_SIZE
+        int "BLE write chunk size (bytes)"
+        range 64 512
+        default 200
+
+    config BRIDGE_BLE_PACING_MS
+        int "Delay between BLE chunks (ms)"
+        range 0 250
+        default 25
+
+    config BRIDGE_RESET_GPIO
+        int "GPIO pin used as factory reset button"
+        default 9
+        help
+            Held LOW for BRIDGE_RESET_HOLD_MS to clear NVS and reboot.
+            On most ESP32-C3 dev boards GPIO9 is the BOOT button.
+
+    config BRIDGE_RESET_HOLD_MS
+        int "Reset button hold time (ms)"
+        default 3000
+
+    config BRIDGE_SENTINEL_AS_SEPARATOR
+        bool "Replace HLK sentinel with horizontal separator"
+        default y
+        help
+            If enabled, the 1D 7A 31 sentinel that the X-431 app emits
+            after every print is replaced by a thin horizontal line plus
+            paper feed. If disabled, the sentinel is dropped silently.
+
+    config BRIDGE_SEPARATOR_ROWS
+        int "Separator line thickness (dots)"
+        range 1 24
+        default 2
+
+    config BRIDGE_SEPARATOR_FEED
+        int "Paper feed below the separator (dots)"
+        range 0 200
+        default 24
+
+endmenu

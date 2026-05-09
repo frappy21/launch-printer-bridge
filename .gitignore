@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# config files (user-specific, copies of the example)
+mac-bridge/config.yaml
+
+# capture artefacts
+mac-bridge/captures/
+
+# ESP-IDF build output
+esp32-c3-firmware/build/
+esp32-c3-firmware/sdkconfig
+esp32-c3-firmware/sdkconfig.old
+esp32-c3-firmware/dependencies.lock
+esp32-c3-firmware/managed_components/
+
+# editor / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

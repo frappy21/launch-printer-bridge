@@ -1,0 +1,76 @@
+# Launch printer bridge — runtime configuration.
+# Copy to config.yaml and adjust to your setup.
+
+# ── Target thermal printer (the one bytes are forwarded to) ───────────
+printer:
+  # Identifier for the BLE peripheral. Either a UUID (macOS) or MAC.
+  # Run `python bridge.py --scan` to list nearby devices.
+  address: "8F81604C-21E0-32E4-E7AF-B750D8B3C1D9"
+
+  # GATT characteristic UUIDs.
+  # Defaults match HPRT MPT-II / B58G-platform clones.
+  write_uuid:  "0000ff02-0000-1000-8000-00805f9b34fb"
+  notify_uuid: "0000ff03-0000-1000-8000-00805f9b34fb"
+
+  # Stream tuning. Most BLE stacks negotiate MTU around 247 bytes.
+  # Below 200 is a safe upper bound after ATT overhead.
+  chunk_size: 200          # bytes per BLE write
+  pacing_ms:  25           # delay between chunks
+
+
+# ── Network services emulating a Launch WiFi printer ─────────────────
+network:
+  # UDP multicast group + port the X-431 app pings during discovery.
+  # Don't change unless you know what you're doing.
+  hlk_group: "224.0.0.1"
+  hlk_port:  988
+
+  # The reply payload the bridge sends back to the app's HLK probe.
+  # Parser in com.cnlaunch.wifiprinter.e requires the substring "HLK-"
+  # AND a "(" character. The MAC inside is decorative.
+  hlk_reply: "HLK-RM04(MAC=44:33:AC:8B:1C:10,Bridge)"
+
+  # TCP port that carries the actual print job (ESC/POS bytes).
+  print_port: 7001
+
+  # Idle timeout for an open print connection. The X-431 app closes it
+  # itself after every job; this is just a safety net.
+  print_idle_timeout_s: 30
+
+
+# ── HTTP server emulating Hi-Link admin endpoint ─────────────────────
+http:
+  port: 80                                # may need sudo on macOS
+
+  # The X-431 app sends a hardcoded HTTP Basic auth on /goform/ser2netconfigAT.
+  # base64("launch_yidsun:lauyid20130818"). Verified against the captured
+  # bytes; tablets won't talk to the bridge if this differs.
+  expected_auth: "Basic bGF1bmNoX3lpZHN1bjpsYXV5aWQyMDEzMDgxOA=="
+
+
+# ── Sentinel handling ────────────────────────────────────────────────
+# The X-431 print stream ends with `1D 7A 31` (a HLK-RM04 buffer-flush
+# opcode). Standard ESC/POS parsers don't recognise GS z and print the
+# trailing 0x31 as the character "1".
+sentinel:
+  trigger: "1D7A31"          # bytes to detect (hex)
+
+  # Choose one mode:
+  #   "drop"      : remove the 3 bytes, forward nothing in their place
+  #   "separator" : replace with a horizontal line + paper feed
+  mode: "separator"
+
+  # Parameters for "separator" mode (ignored otherwise).
+  # 384 dots = 48 mm at 8 dots/mm — full width of a 58mm receipt printer.
+  separator_width_dots:  384
+  separator_height_rows: 2     # vertical thickness of the line, in dots
+  separator_feed_dots:   24    # paper feed below the line
+
+
+# ── Logging ──────────────────────────────────────────────────────────
+log:
+  # Where structured event logs and raw print captures are written.
+  capture_dir: "./captures"
+
+  # Set to true if you want every BLE write also dumped to the log.
+  verbose_ble: false
